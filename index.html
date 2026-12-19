@@ -55,11 +55,44 @@
       .chip:hover{border-color:var(--ink3)}
       .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
       .chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-      .playbar{display:flex;gap:6px;align-items:center;margin-left:auto}
+      /* playback bar: sits directly above the map with nothing in between
+         (the current-segment info card lives below the map), so play/pause
+         and speed stay in reach while watching the route play */
+      .playbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 2px 6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
       .pbtn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 14px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink);min-height:38px}
       .pbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
       .pbtn:disabled{opacity:.45;cursor:default}
-      .progress{font-size:13px;color:var(--ink2);min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+      .playbar .pbtn{min-height:44px;padding:7px 12px;white-space:nowrap}
+      .playbar #playBtn{font-size:15px;padding:7px 18px;min-width:166px}
+      .progress{font-size:13px;color:var(--ink2);min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
+      .speedbar{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 300px;min-width:210px}
+      .speed-label{font-size:12.5px;color:var(--ink2);flex:none}
+      /* linear speed slider 0.25x–3x (step 0.25): big thumb for thumbs on
+         phones, accent fill up to the thumb via --fill set from JS */
+      .speed-range{flex:1;min-width:90px;height:44px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+      .speed-range::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--accent) 0,var(--accent) var(--fill,27%),var(--line) var(--fill,27%),var(--line) 100%)}
+      .speed-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
+      .speed-range::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+      .speed-range::-moz-range-progress{height:6px;border-radius:999px;background:var(--accent)}
+      .speed-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
+      .speed-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+      .speed-value{flex:none;min-width:44px;text-align:center;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 6px;font-variant-numeric:tabular-nums}
+      /* phones: three fixed rows — play / speed slider /
+         prev · progress · next · 全图 — so 上一段 and 下一段 always sit
+         side by side on one line (equal-width columns shrink instead of
+         wrapping onto separate rows) */
+      @media (max-width:560px){
+        .playbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;grid-template-areas:"play play play play" "speed speed speed speed" "prev progress next reset";gap:5px;padding:6px;margin:0 0 6px}
+        .playbar .pbtn{min-height:40px;padding:6px 4px;font-size:clamp(12px,3.6vw,13px);min-width:0}
+        .playbar #playBtn{grid-area:play;font-size:14px;padding:6px 10px}
+        .speedbar{grid-area:speed;margin-left:0;gap:6px;min-width:0}
+        .speed-range{height:40px;min-width:70px}
+        .speed-value{min-width:42px;font-size:13px;padding:3px 5px}
+        .playbar #prevBtn{grid-area:prev}
+        .playbar .progress{grid-area:progress;min-width:0;font-size:12.5px;align-self:center;white-space:nowrap}
+        .playbar #nextBtn{grid-area:next}
+        .playbar #resetBtn{grid-area:reset;padding:6px 10px}
+      }
       /* layout */
       .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
       @media (max-width:900px){.layout{grid-template-columns:1fr}}
@@ -80,8 +113,9 @@
       .legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 6px 6px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
       .legend span{display:inline-flex;align-items:center;gap:6px}
       .legend i{width:16px;height:0;border-top:3px solid;border-radius:2px;display:inline-block}
-      /* map info card: updates in place when prev/next is used, page stays at the map */
-      .map-info{margin:2px 2px 8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+      /* map info card: below the map (never between the playback bar and the
+         map); updates in place when prev/next is used, page stays at the map */
+      .map-info{margin:8px 2px 6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
       .map-info .mi-kicker{font-size:12px;color:var(--accent-ink);font-weight:700;letter-spacing:.1em}
       .map-info .mi-route{font-family:"Noto Serif SC",serif;font-weight:900;font-size:19px;line-height:1.35;margin:2px 0 1px}
       .map-info .mi-meta{font-size:13px;color:var(--ink2)}
@@ -89,6 +123,23 @@
       .map-info .mi-story.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
       .mi-toggle{margin-top:7px;border:1px solid var(--line);background:var(--card);color:var(--accent-ink);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:34px}
       .mi-toggle:active{background:var(--paper2)}
+      /* phones: tighten everything above the map so the playback bar and the
+         map body land on the first screen together; the long map-head note
+         (repeated in the footer fold) is hidden here to save four lines */
+      @media (max-width:560px){
+        header.top{padding:16px 16px 2px}
+        header.top h1{font-size:24px}
+        .sub{font-size:13px;line-height:1.55;margin-top:6px}
+        .stats{gap:6px;margin-top:10px}
+        .stat{padding:5px 10px;font-size:12px}
+        .wrap{padding:6px 14px 26px}
+        .controls{margin:6px 0 10px}
+        .chip{min-height:34px;padding:5px 11px;font-size:12.5px}
+        .mapcard{padding:8px 8px 6px}
+        .maphead{padding:0 4px 5px}
+        .maphead .n{display:none}
+        .map-info{margin:8px 0 6px}
+      }
       /* collapsible long notes (编年考证 / 口径 / 台账说明) */
       details.fold{border:1px dashed var(--line);background:var(--paper);border-radius:9px;padding:8px 11px;margin-bottom:9px}
       details.fold>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);min-height:2rem;display:flex;align-items:center;list-style:none}
@@ -215,13 +266,6 @@
     <div class="wrap">
       <div class="controls" role="group" aria-label="按去因筛选">
         <div class="group" id="filters"></div>
-        <div class="playbar">
-          <span class="progress" id="progress">第 1 / 18 段</span>
-          <button class="pbtn" id="prevBtn" type="button">← 上一段</button>
-          <button class="pbtn primary" id="playBtn" type="button">▶ 沿路线走一遍</button>
-          <button class="pbtn" id="nextBtn" type="button">下一段 →</button>
-          <button class="pbtn" id="resetBtn" type="button">全图</button>
-        </div>
       </div>
 
       <div class="layout">
@@ -230,7 +274,18 @@
             <span class="t serif">游历路线图</span>
             <span class="n">圆点数字 = 该地到访次数 · 圆圈序号 = 行程段 · 点线段可查详情 · 地形底图据真实山川水系简化晕渲，路线沿江河、运河、驿路与海路示意，位置按今地近似经纬度</span>
           </div>
-          <div class="map-info" id="mapInfo" aria-live="polite"></div>
+          <div class="playbar" role="group" aria-label="路线播放">
+            <button class="pbtn primary" id="playBtn" type="button">▶ 沿路线走一遍</button>
+            <button class="pbtn" id="prevBtn" type="button">← 上一段</button>
+            <span class="progress" id="progress">第 1 / 18 段</span>
+            <button class="pbtn" id="nextBtn" type="button">下一段 →</button>
+            <button class="pbtn" id="resetBtn" type="button">全图</button>
+            <span class="speedbar">
+              <label class="speed-label" for="speedRange">速度</label>
+              <input class="speed-range" id="speedRange" type="range" min="0.25" max="3" step="0.25" value="1" aria-label="播放速度，0.25 倍到 3 倍" aria-valuetext="1x" />
+              <output class="speed-value" id="speedValue" for="speedRange" aria-live="polite">1x</output>
+            </span>
+          </div>
           <div class="map-viewport">
             <svg id="map" role="img" aria-label="苏东坡一生游历路线示意图，可拖动平移、滚轮或双指缩放"></svg>
             <div class="map-tools" role="group" aria-label="地图缩放">
@@ -240,6 +295,7 @@
             </div>
             <span class="map-hint">拖动平移 · 滚轮 / 双指捏合缩放</span>
           </div>
+          <div class="map-info" id="mapInfo" aria-live="polite"></div>
           <div class="legend" id="legend"></div>
         </section>
 
@@ -1007,6 +1063,37 @@ document.getElementById('legend').innerHTML = Object.keys(CATS).map(function(k){
    after it (damped lerp, never a jump cut). Short dwell at each segment end
    while the info card updates. Any manual pan/zoom pauses the journey. */
 var playBtn=document.getElementById('playBtn');
+/* playback speed: linear slider 0.25x–3x in 0.25 steps, remembered across
+   visits (same storage key as the old 0.5/1/1.5/2 buttons, so a previously
+   chosen speed carries over). journeyStep reads playSpeed every frame, so
+   dragging mid-play (or while paused) takes effect immediately without
+   restarting the journey. */
+var playSpeed=1;
+try{var _ps=parseFloat(window.localStorage.getItem('sdp_play_speed_v1'));
+  if(isFinite(_ps))playSpeed=Math.min(3,Math.max(0.25,Math.round(_ps/0.25)*0.25));}catch(e){}
+var speedRange=document.getElementById('speedRange');
+var speedValue=document.getElementById('speedValue');
+function fmtSpeed(v){return String(parseFloat(v.toFixed(2)))+'x';}
+function renderSpeed(){
+  if(speedRange){
+    speedRange.value=String(playSpeed);
+    speedRange.style.setProperty('--fill',(((playSpeed-0.25)/2.75)*100).toFixed(1)+'%');
+    speedRange.setAttribute('aria-valuetext',fmtSpeed(playSpeed));
+  }
+  if(speedValue)speedValue.textContent=fmtSpeed(playSpeed);
+}
+if(speedRange){
+  speedRange.addEventListener('input',function(){
+    var v=parseFloat(speedRange.value);
+    if(!isFinite(v))return;
+    playSpeed=Math.min(3,Math.max(0.25,Math.round(v/0.25)*0.25));
+    renderSpeed();
+    try{window.localStorage.setItem('sdp_play_speed_v1',String(playSpeed));}catch(e){}
+    /* reduced-motion stepping runs on an interval: re-arm it at the new rate */
+    if(state.playing&&reduceMotion&&!journey)startReducedTimer();
+  });
+}
+renderSpeed();
 var journey=null;
 var trailEls=[];
 var reduceMotion=false;
@@ -1061,10 +1148,11 @@ function journeyStep(ts){
   if(!journey)return;
   if(journey.paused){journey.lastTs=ts; journey.raf=requestAnimationFrame(journeyStep); return;}
   var dt=journey.lastTs?Math.min(80,ts-journey.lastTs):16; journey.lastTs=ts;
+  var sdt=dt*playSpeed; /* speed scales travel, dwell and camera alike */
   var cur=journey.segs[journey.si], s=SEGS[cur.seg-1];
-  var travelMs=Math.max(1500,Math.min(4300,cur.len*11)); /* ~90 map units / second */
+  var travelMs=Math.max(1500,Math.min(4300,cur.len*11)); /* ~90 map units / second at 1x */
   var dwellMs=950;
-  journey.t+=dt;
+  journey.t+=sdt;
   var pos=null, cam=null;
   if(journey.phase==='travel'){
     var t=Math.min(1,journey.t/travelMs);
@@ -1094,7 +1182,7 @@ function journeyStep(ts){
     }
   }
   if(pos)showMarker(pos.x,pos.y);
-  if(cam)smoothCam(cam,dt);
+  if(cam)smoothCam(cam,sdt);
   journey.raf=requestAnimationFrame(journeyStep);
 }
 function startJourney(){
@@ -1118,6 +1206,13 @@ function stopPlay(){
   if(journey){cancelAnimationFrame(journey.raf); journey=null; clearTrail(); hideMarker();}
   state.playing=false; playBtn.textContent='▶ 沿路线走一遍';
 }
+function startReducedTimer(){
+  if(state.timer)clearInterval(state.timer);
+  state.timer=setInterval(function(){
+    if(state.seg>=18){stopPlay(); return;}
+    selectSeg(state.seg+1,true);
+  },2400/playSpeed);
+}
 playBtn.addEventListener('click',function(){
   if(journey){ if(journey.paused)resumeJourney(); else pauseJourney(); return; }
   if(state.playing){stopPlay(); return;}
@@ -1125,10 +1220,7 @@ playBtn.addEventListener('click',function(){
     /* reduced motion: keep the old gentle segment stepping, no camera flight */
     state.playing=true; playBtn.textContent='⏸ 暂停';
     if(state.mode!=='seg'||state.seg>=18)selectSeg(1,true);
-    state.timer=setInterval(function(){
-      if(state.seg>=18){stopPlay(); return;}
-      selectSeg(state.seg+1,true);
-    },2400);
+    startReducedTimer();
     return;
   }
   startJourney();
@@ -1147,8 +1239,9 @@ function showFullMap(){
 }
 document.getElementById('resetBtn').addEventListener('click',showFullMap);
 
-/* init：默认选中一段并高亮，但视口定位到地图，不跳到下方时间线 */
-selectSeg(10,false);
+/* init：默认定位第一段（眉山，1036—1056）——地图高亮、信息卡与进度都停在
+   第 1/18 段，播放也从第一段开始；视口定位到地图，不跳到下方时间线 */
+selectSeg(1,false);
 function focusMap(){var mc=document.querySelector('.mapcard'); if(!mc)return; var y=mc.getBoundingClientRect().top+window.pageYOffset-8; try{window.scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});}catch(e){window.scrollTo(0,Math.max(0,y));}}
 focusMap();
 </script>
