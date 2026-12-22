@@ -4455,6 +4455,27 @@ renderFavPanel=function(){
 .rc-foot{border-top:1px solid #c3b294;margin-top:30px;padding-top:16px}
 .rc-closing{font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(15.5px,3.7vw,18px);color:#a63a2e;line-height:1.7;margin:0;text-wrap:balance}
 .rc-source{font-size:13px;color:#7d7466;margin:7px 0 0;line-height:1.65;text-wrap:balance}
+.rc-body p{margin:0}
+.rc-body p+p{margin-top:18px}
+/* 深夜卡（冬至前夜 / 冬至）：照推荐原图——深夜底、灰蓝副题在上、
+   金字大标题 + 红色短横、诗句大字、出处灰蓝小字、解说、
+   底部井口暖光同心椭圆 + 右下红印。固定深色，不随模式变色。 */
+.rc-card.night{background:linear-gradient(180deg,#1e253c,#161c2e);color:#ece5d3;border-color:#3a435f;overflow:hidden}
+.rc-card.night::before{border-color:rgba(158,168,194,.5)}
+.rc-card.night .rc-subtitle{color:#9aa3ba;margin:0;font-size:clamp(15px,3.4vw,18px)}
+.rc-card.night .rc-title{color:#dcb36a;margin-top:18px;position:relative;padding-bottom:16px;font-size:clamp(34px,7.5vw,46px)}
+.rc-card.night .rc-title::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;background:#c0533a}
+.rc-night-quote{margin-top:30px}
+.rc-card.night .rc-py{color:#8f97ad}
+.rc-card.night .rc-line{font-weight:500;font-size:clamp(19px,5vw,27px);line-height:1.65;color:#f0ead9}
+.rc-card.night .rc-item:hover .rc-line{color:#dcb36a}
+.rc-card.night .rc-item:focus-visible{outline-color:#dcb36a}
+.rc-night-meta{display:block;margin-top:16px;font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(14.5px,3.6vw,17px);color:#98a1b8;line-height:1.6}
+.rc-card.night .rc-go{color:#dcb36a}
+.rc-card.night .rc-body{color:#e8e2d2}
+.rc-nightfoot{position:relative;height:168px;margin-top:30px}
+.rc-glow{position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);width:min(440px,88%);height:196px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(216,178,106,.36) 0 17%,rgba(216,178,106,.19) 18% 37%,rgba(196,128,74,.13) 38% 61%,rgba(196,128,74,.06) 62% 82%,transparent 83%)}
+.rc-seal{position:absolute;right:2px;bottom:4px;width:54px;height:54px;background:#b84a32;color:#f7f1e2;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:30px;line-height:1}
 #smallCardsBody.py-off .rc-py{display:none}
 @media(max-width:560px){
   #smallCardsOvl .sheet{padding-left:13px;padding-right:13px}
@@ -4489,6 +4510,22 @@ renderFavPanel=function(){
    与阅读页注音同源。文案照推荐原图；《赠刘景文》末句库内原文作
    「正是橙黄橘绿时」，卡面以库内原文为准。 */
 var SMALL_CARDS=[
+ {id:"qianduo",recDate:"2026-12-22",theme:"night",seal:"梅",
+  title:"千朵深红",
+  subtitle:"冬至 · 2026年12月22日",
+  body:"冬至那天他问：井底微阳回未回。十余日后再去同一座寺，梅花已经开了——千朵深红，还来不及裁。\n\n答案不是当天回来的，是十天后开出来的。最长的夜过去了，亮是一点一点回来的，不用催。",
+  items:[
+   {poem:"s0364",lines:[0,1],meta:"苏轼《后十余日复至》· 1072年冬至后十余日，杭州吉祥寺",
+    source:"《苏诗补注》卷8系年"}
+  ]},
+ {id:"weiyang",recDate:"2026-12-21",theme:"night",seal:"至",
+  title:"微阳回未回",
+  subtitle:"明天冬至 · 2026年12月22日",
+  body:"一年最暗的夜，阳气才回一点点，还不确定回不回。\n\n黑塞的克林索尔也是这样：在最盛的夏天里画凋零，越接近结尾，画面越亮。",
+  items:[
+   {poem:"s0363",lines:[0,1],meta:"苏轼《冬至日独游吉祥寺》· 1072年冬至，杭州",
+    source:"《苏诗补注》卷8系年"}
+  ]},
  {id:"chenghuang",recDate:"2026-12-20",
   title:"冬至前两天，先看颜色",
   subtitle:"12月20日 · 周日 · 橙黄橘绿",
@@ -4547,7 +4584,31 @@ function scQuoteLinesHtml(item){
       +'<span class="rc-line">'+scEsc(line)+'</span>';
   }).join("");
 }
+function scBodyHtml(card){
+  if(!card.body)return "";
+  return '<div class="rc-body">'+String(card.body).split(/\n\s*\n/).map(function(p){
+    return '<p>'+scEsc(p)+'</p>';
+  }).join("")+'</div>';
+}
 function scCardHtml(card){
+  if(card.theme==="night"){
+    var nitem=card.items[0];
+    return '<div class="sc-entry">'
+      +'<div class="sc-recrow"><span class="sc-recdate">'+scEsc(scRecLabel(card))+'</span>'
+      +'<button class="sc-share" type="button" data-sc-share="'+scEsc(card.id)+'">生成分享图</button></div>'
+      +'<article class="rc-card night" aria-label="'+scEsc(card.title)+'">'
+      +'<p class="rc-subtitle">'+scEsc(card.subtitle)+'</p>'
+      +'<h4 class="rc-title">'+scEsc(card.title)+'</h4>'
+      +'<div class="rc-night-quote"><button class="rc-item" type="button" data-sc-poem="'+scEsc(nitem.poem)+'" title="'+scEsc(nitem.source||"")+'" aria-label="读《'+scEsc(scItemTitle(nitem))+'》全篇">'
+      +scQuoteLinesHtml(nitem)
+      +'<span class="rc-night-meta">'+scEsc(nitem.meta)+'</span>'
+      +'<span class="rc-go">读全篇 ›</span>'
+      +'</button></div>'
+      +scBodyHtml(card)
+      +'<div class="rc-nightfoot" aria-hidden="true"><span class="rc-glow"></span>'
+      +(card.seal?'<span class="rc-seal">'+scEsc(card.seal)+'</span>':"")
+      +'</div></article></div>';
+  }
   var multi=card.items.length>1;
   var itemsHtml;
   if(multi){
@@ -4585,7 +4646,7 @@ function scCardHtml(card){
     +'<p class="rc-subtitle">'+scEsc(card.subtitle)+'</p>'
     +(card.lead?'<p class="rc-lead">'+scEsc(card.lead)+'</p>':"")
     +itemsHtml
-    +(card.body?'<p class="rc-body">'+scEsc(card.body)+'</p>':"")
+    +scBodyHtml(card)
     +colors
     +'<div class="rc-foot">'
     +(card.closing?'<p class="rc-closing">'+scEsc(card.closing)+'</p>':"")
@@ -4664,7 +4725,56 @@ function scDrawQuoteLine(ctx,line,x,y,maxW,quoteSize,pySize,t,weight){
   ctx.fillStyle=t.ink; ctx.fillText(line,x,y+qs);
   return (y+qs+14);
 }
+function drawNightSmallCard(card){
+  /* 深夜卡分享图：与推荐原图同版式（1080×1440），不随主题切换变色 */
+  var ctx=cardCanvas.getContext("2d");
+  var serif="'Noto Serif SC','Songti SC',serif", sans="'Noto Sans SC',sans-serif";
+  var g=ctx.createLinearGradient(0,0,0,CARD_H);
+  g.addColorStop(0,"#1e253c"); g.addColorStop(1,"#161c2e");
+  ctx.fillStyle=g; ctx.fillRect(0,0,CARD_W,CARD_H);
+  ctx.strokeStyle="rgba(158,168,194,.55)"; ctx.lineWidth=2;
+  ctx.strokeRect(44,44,CARD_W-88,CARD_H-88);
+  var MX=104, MW=CARD_W-2*MX, y=108;
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#9aa3ba"; ctx.font="500 34px "+serif;
+  ctx.fillText(card.subtitle,MX,y+34); y+=34+40;
+  var ts=scFitFont(ctx,card.title,MW,"900",serif,86,54);
+  ctx.fillStyle="#dcb36a"; ctx.fillText(card.title,MX,y+ts); y+=ts+24;
+  ctx.fillStyle="#c0533a"; ctx.fillRect(MX,y,112,5); y+=5+48;
+  var item=card.items[0];
+  var t={ink:"#f0ead9",sub:"#8f97ad"};
+  scItemLines(item).forEach(function(line){
+    y=scDrawQuoteLine(ctx,line,MX,y,MW,52,26,t,"500")+12;
+  });
+  y+=10;
+  ctx.fillStyle="#98a1b8"; ctx.font="500 33px "+serif;
+  cvWrap(ctx,item.meta,MW).forEach(function(r){ ctx.fillText(r,MX,y+33); y+=33+14; });
+  if(card.body){
+    y+=30;
+    ctx.fillStyle="#e8e2d2"; ctx.font="500 38px "+serif;
+    String(card.body).split(/\n\s*\n/).forEach(function(p,pi){
+      if(pi>0)y+=26;
+      cvWrap(ctx,p,MW).forEach(function(r){ ctx.fillText(r,MX,y+38); y+=62; });
+    });
+  }
+  /* 底部井口暖光：同心椭圆，中心在卡底附近 */
+  var gx=CARD_W/2, gy=CARD_H-96;
+  [[338,124,"rgba(196,128,74,.10)"],[252,92,"rgba(196,128,74,.13)"],
+   [168,61,"rgba(216,178,106,.16)"],[92,34,"rgba(216,178,106,.26)"]].forEach(function(e){
+    ctx.fillStyle=e[2]; ctx.beginPath();
+    ctx.ellipse(gx,gy,e[0],e[1],0,0,7); ctx.fill();
+  });
+  if(card.seal){
+    var ss=86, sx=CARD_W-MX-ss, sy=CARD_H-MX-ss;
+    ctx.fillStyle="#b84a32"; ctx.fillRect(sx,sy,ss,ss);
+    ctx.fillStyle="#f7f1e2"; ctx.font="900 54px "+serif;
+    ctx.textAlign="center";
+    ctx.fillText(card.seal,sx+ss/2,sy+ss/2+20);
+    ctx.textAlign="left";
+  }
+}
 function drawSmallCard(card){
+  if(card.theme==="night"){ drawNightSmallCard(card); return; }
   var t=CARD_THEMES[cardTheme], ctx=cardCanvas.getContext("2d");
   var serif="'Noto Serif SC','Songti SC',serif", sans="'Noto Sans SC',sans-serif";
   var g=ctx.createLinearGradient(0,0,0,CARD_H);
